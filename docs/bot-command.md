@@ -272,6 +272,10 @@ Telegram Webhook 部署完成后，使用 Bot API 的 `setWebhook` 将 HTTPS 地
 仓库根目录的 `render.yaml` 可创建 Render Docker Web Service。Blueprint 中的
 `DEEPSEEK_API_KEY`、`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID` 和
 `TELEGRAM_WEBHOOK_SECRET` 都是待部署时填写的 Secret，不会写入仓库。
+Render Free 的 512 MB 内存不足以稳定运行完整分析管线，因此模板默认设置
+`TELEGRAM_LIGHTWEIGHT_ANALYSIS=true`：Telegram 的 `/analyze` 会改用腾讯日线、
+核心技术指标和 DeepSeek 直连生成精简报告；其他入口仍保留原有完整分析行为。付费或
+自托管的大内存实例可把该值改为 `false`。
 
 ## 扩展说明
 ### 怎样新增一个通知平台

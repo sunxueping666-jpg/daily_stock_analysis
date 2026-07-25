@@ -33,6 +33,8 @@ services:
         value: "false"
       - key: BACKTEST_ENABLED
         value: "false"
+      - key: TELEGRAM_LIGHTWEIGHT_ANALYSIS
+        value: "true"
       - key: DEEPSEEK_API_KEY
         sync: false
       - key: TELEGRAM_BOT_TOKEN
