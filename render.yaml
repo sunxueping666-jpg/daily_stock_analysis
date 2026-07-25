@@ -18,6 +18,21 @@ services:
         value: litellm
       - key: LITELLM_MODEL
         value: deepseek/deepseek-v4-flash
+      # Render Free has limited memory. Keep interactive Telegram analysis
+      # focused on the requested stock instead of generating a second market
+      # review and querying public news-search instances for every command.
+      - key: MARKET_REVIEW_ENABLED
+        value: "false"
+      - key: DAILY_MARKET_CONTEXT_ENABLED
+        value: "false"
+      - key: SEARXNG_PUBLIC_INSTANCES_ENABLED
+        value: "false"
+      - key: MAX_WORKERS
+        value: "1"
+      - key: SAVE_CONTEXT_SNAPSHOT
+        value: "false"
+      - key: BACKTEST_ENABLED
+        value: "false"
       - key: DEEPSEEK_API_KEY
         sync: false
       - key: TELEGRAM_BOT_TOKEN
