@@ -69,7 +69,8 @@ bot/
     ├── base.py             # Abstract base class for platforms
     ├── dingtalk.py         # DingTalk bot
     ├── dingtalk_stream.py  # DingTalk Stream bot
-    └── feishu_stream.py    # Feishu (Lark) Stream bot
+    ├── feishu_stream.py    # Feishu (Lark) Stream bot
+    └── telegram.py         # Telegram Bot API webhook
 ```
 
 ---
@@ -194,14 +195,14 @@ class BotCommand(ABC):
 ## 6. Webhook Routes
 
 Handler functions for each platform live in `bot/handler.py`.
-These routes are **not yet wired** into the FastAPI application — you must mount them manually.
+The Telegram route is mounted directly in the FastAPI application.
 
 | Route | Method | Status | Notes |
 |-------|--------|--------|-------|
 | `/bot/dingtalk` | POST | **Ready** | `DingtalkPlatform` is registered in `ALL_PLATFORMS` |
 | `/bot/feishu` | POST | Stream only | Use `feishu_stream.py`; no Webhook adapter in `ALL_PLATFORMS` |
 | `/bot/wecom` | POST | Not implemented | Handler exists but no platform adapter |
-| `/bot/telegram` | POST | Not implemented | Handler exists but no platform adapter |
+| `/bot/telegram` | POST | **Ready** | Secret header validation, Chat ID allowlist, deferred reply |
 
 To mount the DingTalk webhook in your FastAPI app:
 
@@ -242,8 +243,20 @@ WECOM_ENCODING_AES_KEY=
 
 # --- Telegram bot ---
 TELEGRAM_BOT_TOKEN=           # Get from @BotFather
+TELEGRAM_CHAT_ID=             # Only this chat may issue commands
 TELEGRAM_WEBHOOK_SECRET=      # Webhook secret token
 ```
+
+Register `https://<your-domain>/bot/telegram` with Telegram's `setWebhook`
+method and pass the same value as `secret_token` and
+`TELEGRAM_WEBHOOK_SECRET`. Valid updates are acknowledged immediately; command
+execution continues in the background and the result is sent back with
+`sendMessage`. `/start` is mapped to `/help`.
+
+The root `render.yaml` creates a Docker web service on Render. Populate
+`DEEPSEEK_API_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, and
+`TELEGRAM_WEBHOOK_SECRET` as deployment secrets; their values are never stored
+in the repository.
 
 ---
 

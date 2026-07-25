@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: daily-stock-analysis-telegram
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./docker/Dockerfile
+    dockerContext: .
+    dockerCommand: python main.py --serve-only --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: BOT_ENABLED
+        value: "true"
+      - key: STOCK_LIST
+        value: "601229"
+      - key: GENERATION_BACKEND
+        value: litellm
+      - key: LITELLM_MODEL
+        value: deepseek/deepseek-v4-flash
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
