@@ -1,0 +1,49 @@
+services:
+  - type: web
+    name: daily-stock-analysis-telegram
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./docker/Dockerfile
+    dockerContext: .
+    dockerCommand: python main.py --serve-only --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: BOT_ENABLED
+        value: "true"
+      - key: STOCK_LIST
+        value: "601229"
+      - key: GENERATION_BACKEND
+        value: litellm
+      - key: LITELLM_MODEL
+        value: deepseek/deepseek-v4-flash
+      # Render Free has limited memory. Keep interactive Telegram analysis
+      # focused on the requested stock instead of generating a second market
+      # review and querying public news-search instances for every command.
+      - key: MARKET_REVIEW_ENABLED
+        value: "false"
+      - key: DAILY_MARKET_CONTEXT_ENABLED
+        value: "false"
+      - key: SEARXNG_PUBLIC_INSTANCES_ENABLED
+        value: "false"
+      - key: MAX_WORKERS
+        value: "1"
+      - key: SAVE_CONTEXT_SNAPSHOT
+        value: "false"
+      - key: BACKTEST_ENABLED
+        value: "false"
+      - key: TELEGRAM_LIGHTWEIGHT_ANALYSIS
+        value: "true"
+      - key: AGENT_MODE
+        value: "true"
+      - key: ADMIN_AUTH_ENABLED
+        value: "true"
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_CHAT_ID
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false

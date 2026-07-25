@@ -9,6 +9,7 @@
 
 import re
 import logging
+import os
 from typing import List, Optional
 
 from bot.commands.base import BotCommand
@@ -68,6 +69,30 @@ class AnalyzeCommand(BotCommand):
     def execute(self, message: BotMessage, args: List[str]) -> BotResponse:
         """执行分析命令"""
         code = resolve_index_stock_code_for_analysis(args[0])
+
+        lightweight_telegram = (
+            message.platform == "telegram"
+            and os.getenv("TELEGRAM_LIGHTWEIGHT_ANALYSIS", "false").lower()
+            == "true"
+        )
+        if lightweight_telegram:
+            if not re.match(r"^\d{6}$", code):
+                return BotResponse.error_response(
+                    "Render 免费版轻量分析当前仅支持 6 位 A 股代码"
+                )
+            from bot.services.telegram_lightweight_analysis import (
+                start_lightweight_analysis,
+            )
+
+            start_lightweight_analysis(code, message.chat_id)
+            logger.info("[AnalyzeCommand] 已提交 Telegram 轻量分析: %s", code)
+            return BotResponse.markdown_response(
+                f"✅ **轻量分析已开始**\n\n"
+                f"• 股票代码: `{code}`\n"
+                "• 数据源: 腾讯日线\n"
+                "• 模型: DeepSeek\n\n"
+                "完成后会自动发送结果。"
+            )
         
         # 检查是否需要完整报告（默认精简，传 full/完整/详细 切换）
         report_type = "simple"

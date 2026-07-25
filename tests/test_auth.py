@@ -239,6 +239,15 @@ class AuthSetPasswordTestCase(unittest.TestCase):
             auth._auth_enabled = None
             self.assertTrue(auth._is_auth_enabled_from_env())
 
+    def test_is_auth_enabled_from_process_environment(self) -> None:
+        with patch.object(auth, "_ensure_env_loaded"), patch.dict(
+            os.environ,
+            {"ADMIN_AUTH_ENABLED": "true"},
+            clear=True,
+        ):
+            auth._auth_enabled = None
+            self.assertTrue(auth._is_auth_enabled_from_env())
+
     def test_refresh_auth_state_clears_session_secret_cache(self) -> None:
         def run():
             first_secret = auth.create_session()

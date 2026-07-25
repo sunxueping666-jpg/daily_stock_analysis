@@ -366,6 +366,24 @@ def create_app(static_dir: Optional[Path] = None) -> FastAPI:
     
     app.include_router(api_v1_router, prefix="/api/v1")
     add_error_handlers(app)
+
+    @app.post("/bot/telegram", include_in_schema=False)
+    async def telegram_webhook(request: Request):
+        """Receive Telegram Bot API webhook updates."""
+        from bot.handler import handle_webhook_async
+
+        body = await request.body()
+        result = await handle_webhook_async(
+            "telegram",
+            dict(request.headers),
+            body,
+            dict(request.query_params),
+        )
+        return JSONResponse(
+            status_code=result.status_code,
+            content=result.body,
+            headers=result.headers,
+        )
     
     # ============================================================
     # 根路由和健康检查

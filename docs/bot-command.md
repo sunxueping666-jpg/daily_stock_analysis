@@ -8,7 +8,7 @@ flowchart TB
         FS[飞书]
         DT[钉钉]
         WC[企业微信（开发中）]
-        TG[Telegram（开发中）]
+        TG[Telegram]
         More[更多平台...]
     end
 
@@ -63,7 +63,7 @@ bot/
     ├── dingtalk.py         # 钉钉机器人
     ├── dingtalk_stream.py  # 钉钉机器人Stream
     ├── wecom.py            # 企业微信机器人 （开发中）
-    └── telegram.py         # Telegram 机器人 （开发中）
+    └── telegram.py         # Telegram Bot API Webhook
 ```
 
 ## 三、核心抽象设计
@@ -224,14 +224,14 @@ class CommandDispatcher:
 
 ## 六、Webhook 路由
 
-在 [api/v1/router.py](../api/v1/router.py) 中注册路由：
+Webhook 路由直接注册在 [api/app.py](../api/app.py)：
 
 ```python
 # Webhook 路由
 /bot/feishu      # POST - 飞书事件回调
 /bot/dingtalk    # POST - 钉钉事件回调
 /bot/wecom       # POST - 企业微信事件回调 （开发中）
-/bot/telegram    # POST - Telegram 更新回调 （开发中）
+/bot/telegram    # POST - Telegram 更新回调
 ```
 
 ## 配置
@@ -240,7 +240,7 @@ class CommandDispatcher:
 
 ```python
 # === 机器人配置 ===
-bot_enabled: bool = False              # 是否启用机器人
+bot_enabled: bool = True               # 是否启用机器人
 bot_command_prefix: str = "/"          # 命令前缀
 
 # 飞书机器人（事件订阅）
@@ -257,10 +257,25 @@ dingtalk_app_secret: str               # 新增
 wecom_token: str                       # 新增：回调 Token
 wecom_encoding_aes_key: str            # 新增：EncodingAESKey
 
-# Telegram 机器人（开发中）
+# Telegram 机器人
 telegram_bot_token: str                # 已有
+telegram_chat_id: str                  # 只允许此会话调用
 telegram_webhook_secret: str           # 新增：Webhook 密钥
 ```
+
+Telegram Webhook 部署完成后，使用 Bot API 的 `setWebhook` 将 HTTPS 地址设为
+`https://<你的域名>/bot/telegram`，并把 `secret_token` 设为与
+`TELEGRAM_WEBHOOK_SECRET` 相同的值。服务会立即确认合法更新，在后台执行命令并将结果
+回发到原会话；`/start` 会显示 `/help`。为避免未授权调用产生模型费用，
+`TELEGRAM_CHAT_ID` 必须与发起命令的会话 ID 一致。
+
+仓库根目录的 `render.yaml` 可创建 Render Docker Web Service。Blueprint 中的
+`DEEPSEEK_API_KEY`、`TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID` 和
+`TELEGRAM_WEBHOOK_SECRET` 都是待部署时填写的 Secret，不会写入仓库。
+Render Free 的 512 MB 内存不足以稳定运行完整分析管线，因此模板默认设置
+`TELEGRAM_LIGHTWEIGHT_ANALYSIS=true`：Telegram 的 `/analyze` 会改用腾讯日线、
+核心技术指标和 DeepSeek 直连生成精简报告；其他入口仍保留原有完整分析行为。付费或
+自托管的大内存实例可把该值改为 `false`。
 
 ## 扩展说明
 ### 怎样新增一个通知平台
