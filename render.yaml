@@ -35,6 +35,8 @@ services:
         value: "false"
       - key: TELEGRAM_LIGHTWEIGHT_ANALYSIS
         value: "true"
+      - key: AGENT_MODE
+        value: "true"
       - key: ADMIN_AUTH_ENABLED
         value: "true"
       - key: DEEPSEEK_API_KEY
